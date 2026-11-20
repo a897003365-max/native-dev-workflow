@@ -5,6 +5,8 @@ description: 本地开发、修复和代码审查时，按任务语义评估难�
 
 # 轻量原生开发工作流
 
+**宿主是 Pi 时：** 使用 [Pi 工作流与角色配置](references/pi.md)，不执行以下 Codex 专属步骤。
+
 先按实际执行主机选择平台入口：Windows 读取 [Windows 版](references/windows.md)，macOS 读取 [macOS 版](references/macos.md)，只加载对应平台的命令与路径约束。Windows 使用 PowerShell 和目录联接；macOS 使用 zsh/bash 和符号链接。其他平台先确认 shell 与路径，不直接套用这两版安装命令。两版共用本 Skill 的角色、路由和速度规则；模型、权限及工具能力始终以当前会话为准。
 
 此 Skill 明确请求主 Agent 在独立子任务确有收益或代码交付需独立审查时派发子代理；普通需求不需要用户再次指定角色。遵循当前任务授权与项目规则，不扩大权限。采用 Superpowers 的适用原则，差异与固定来源见 [来源与环境](references/environment.md)。
