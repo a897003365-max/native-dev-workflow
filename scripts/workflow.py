@@ -133,7 +133,7 @@ def route(task, config, role_config=None):
             raise ValueError('visual specialist must be configured before dispatch')
         requested = dict(specialist)
         selection_rules.append('specialist:' + workload)
-    if reasoning_need == 'deep_comparison' and requested['model'] == 'gpt-6.1-sol':
+    if reasoning_need == 'deep_comparison' and requested['model'] == 'gpt-6.2-sol':
         requested['reasoning_effort'] = 'max'
         selection_rules.append('deep_comparison:max')
     if config['parent_models'].get(requested['model']) != family:

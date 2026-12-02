@@ -10,7 +10,7 @@
 - `capabilities.json`：主 Agent 阅读当前 `collaboration.spawn_agent` schema 后保存 `source`、`parameters` 和 `catalog`。结构为 `{"source":"本次会话工具 schema，核验日期 YYYY-MM-DD","parameters":["task_name","message","fork_turns","model","reasoning_effort"],"catalog":{"<本次支持的模型>":["<本次支持的推理档>"]}}`。这里只保存相关工具能力，不保存凭据或无关消息。过期/不可选即停止，不回退默认继承。
 - `dispatch.json`：将路由输出的 `dispatch` 四个字段原样复制，增加展开的完整 `message`。例如示例 L1 路由为 `task_name="smoke_1"`、`model="gpt-6-luna"`、`reasoning_effort="xhigh"`、`fork_turns="none"`；替换示例任务后以实际输出为准。禁止额外添加速度、权限或角色字段。
 
-模型、专长及推理规则以 [Skill 的评估与路由](../SKILL.md#评估与路由) 和 routing.json 为准；派发前检查使用最终选中的参数，包括 Terra 6.1/max 视觉专长与 Sol 6.1 的 deep_comparison→max。不要为了测试矩阵或多模型比例批量派发。
+模型、专长及推理规则以 [Skill 的评估与路由](../SKILL.md#评估与路由) 和 routing.json 为准；派发前检查使用最终选中的参数，包括 Terra 6.1/max 视觉专长与 Sol 6.2 的 deep_comparison→max。不要为了测试矩阵或多模型比例批量派发。
 
 ## 执行顺序
 

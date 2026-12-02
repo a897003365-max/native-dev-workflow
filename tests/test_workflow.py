@@ -28,24 +28,24 @@ class WorkflowTest(unittest.TestCase):
         result = route(self.task, self.config)
         self.assertIsNotNone(result['dispatch'])
         self.assertEqual(result['review_requirement'], 'independent_at_delivery')
-        self.assertEqual(result['requested']['model'], 'gpt-6.1-sol')
+        self.assertEqual(result['requested']['model'], 'gpt-6.2-sol')
         self.assertEqual(result['requested']['reasoning_effort'], 'high')
 
     def test_multimodule_judgment_standard(self):
         self.task.update(difficulty='L2', assessment_evidence='接口明确，但需要协调两个模块的数据契约')
         result = route(self.task, self.config)
         self.assertEqual(result['tier'], 'standard')
-        self.assertEqual(result['requested'], {'model': 'gpt-6.1-sol', 'reasoning_effort': 'high'})
+        self.assertEqual(result['requested'], {'model': 'gpt-6.2-sol', 'reasoning_effort': 'high'})
 
-    def test_61_deep_comparison_keeps_optional_separate_evidence(self):
-        self.task.update(parent_model='gpt-6.1-sol', difficulty='L2', reasoning_need='deep_comparison')
+    def test_62_deep_comparison_keeps_optional_separate_evidence(self):
+        self.task.update(parent_model='gpt-6.2-sol', difficulty='L2', reasoning_need='deep_comparison')
         without_separate_evidence = route(self.task, self.config)
         self.task['reasoning_evidence'] = '需要对比日志与请求不一致的多个候选解释'
         result = route(self.task, self.config)
-        self.assertEqual(result['dispatch']['model'], 'gpt-6.1-sol')
+        self.assertEqual(result['dispatch']['model'], 'gpt-6.2-sol')
         self.assertEqual(result['dispatch']['reasoning_effort'], 'max')
         self.assertEqual(result['requested'], without_separate_evidence['requested'])
-        self.config['catalog']['gpt-6.1-sol'].remove('max')
+        self.config['catalog']['gpt-6.2-sol'].remove('max')
         with self.assertRaises(ValueError): route(self.task, self.config)
 
     def test_56_standard_preserves_terra_medium(self):
@@ -158,7 +158,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertIsNone(r['dispatch'])
 
     def test_role_override_detected(self):
-        r = route(self.task, self.config, {'model':'gpt-6-astra','model_reasoning_effort':'ultra'})
+        r = route(self.task, self.config, {'model':'gpt-6.2-astra','model_reasoning_effort':'ultra'})
         self.assertIn('role_overrides_model', r['warnings'])
         self.assertIn('role_overrides_reasoning_effort', r['warnings'])
         self.assertIsNone(r['dispatch'])
@@ -199,18 +199,21 @@ class WorkflowTest(unittest.TestCase):
                 self.assertEqual(r['family'], family)
                 self.assertEqual(self.config['parent_models'][r['dispatch']['model']], family)
 
-    def test_sol_routes_migrate_to_61_without_changing_other_tiers(self):
-        for parent in ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-astra', 'gpt-6-luna']:
+    def test_sol_routes_migrate_to_62_without_changing_other_tiers(self):
+        for parent in ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-astra',
+                       'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6-luna']:
             self.task.update(parent_model=parent, difficulty='L2')
             r = route(self.task, self.config)
-            self.assertEqual(r['dispatch']['model'], 'gpt-6.1-sol')
+            self.assertEqual(r['dispatch']['model'], 'gpt-6.2-sol')
             self.assertEqual(r['dispatch']['reasoning_effort'], 'high')
             self.assertEqual(r['speed_preference']['requested'], 'inherit_parent')
-        self.task.update(parent_model='gpt-6.1-sol', difficulty='L1',
+        self.task.update(parent_model='gpt-6.2-sol', difficulty='L1',
                          failures=[{'cause':'capability','root_cause':'integration_judgment'}])
-        self.assertEqual(route(self.task, self.config)['dispatch']['model'], 'gpt-6.1-sol')
+        self.assertEqual(route(self.task, self.config)['dispatch']['model'], 'gpt-6.2-sol')
         for settings in self.config['families'].values():
             self.assertNotIn('gpt-6-sol', [value['model'] for value in settings.values()])
+        self.assertNotIn('gpt-6.1-sol', [value['model'] for value in self.config['families']['6'].values()])
+        self.assertNotIn('gpt-6-astra', [value['model'] for value in self.config['families']['6'].values()])
 
     def test_missing_or_unknown_parent_rejected(self):
         for parent in [None, 'gpt-5.6', 'future-model']:
@@ -277,11 +280,11 @@ class WorkflowTest(unittest.TestCase):
                         self.assertNotIn('service_tier', r['dispatch'])
 
     def test_visual_preference_does_not_override_general_quality_boundaries(self):
-        cases = [('Executor', 'L3', 'low', 'gpt-6-astra'),
+        cases = [('Executor', 'L3', 'low', 'gpt-6.2-astra'),
                  ('Executor', 'L1', 'high', 'gpt-6-luna'),
-                 ('Advisor', 'L2', 'low', 'gpt-6.1-sol'),
-                 ('Reviewer', 'L1', 'low', 'gpt-6.1-sol'),
-                 ('Reviewer', 'L1', 'high', 'gpt-6-astra')]
+                 ('Advisor', 'L2', 'low', 'gpt-6.2-sol'),
+                 ('Reviewer', 'L1', 'low', 'gpt-6.2-sol'),
+                 ('Reviewer', 'L1', 'high', 'gpt-6.2-astra')]
         for role, difficulty, risk, model in cases:
             with self.subTest(role=role, difficulty=difficulty, risk=risk):
                 self.task.update(workload='visual_interaction', role=role, difficulty=difficulty,
@@ -307,7 +310,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(route(self.task, self.config)['requested']['reasoning_effort'], 'high')
         self.task['reasoning_need'] = 'deep_comparison'
         r = route(self.task, self.config)
-        self.assertEqual(r['requested'], {'model': 'gpt-6.1-sol', 'reasoning_effort': 'max'})
+        self.assertEqual(r['requested'], {'model': 'gpt-6.2-sol', 'reasoning_effort': 'max'})
         self.assertIn('deep_comparison:max', r['selection_rules'])
         self.assertEqual({k: r['dispatch'][k] for k in r['requested']}, r['requested'])
         conflict = route(self.task, self.config, {'model_reasoning_effort': 'high'})
@@ -315,9 +318,9 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn('role_overrides_reasoning_effort', conflict['warnings'])
 
     def test_deep_comparison_does_not_invent_other_model_efforts(self):
-        cases = [('gpt-6-astra', 'L1', 'general', 'gpt-6-luna', 'xhigh'),
-                 ('gpt-6-astra', 'L3', 'general', 'gpt-6-astra', 'high'),
-                 ('gpt-6-astra', 'L2', 'visual_interaction', 'gpt-6.1-terra', 'max'),
+        cases = [('gpt-6.2-astra', 'L1', 'general', 'gpt-6-luna', 'xhigh'),
+                 ('gpt-6.2-astra', 'L3', 'general', 'gpt-6.2-astra', 'high'),
+                 ('gpt-6.2-astra', 'L2', 'visual_interaction', 'gpt-6.1-terra', 'max'),
                  ('gpt-5.6-sol', 'L2', 'general', 'gpt-5.6-terra', 'medium'),
                  ('gpt-5.6-sol', 'L3', 'general', 'gpt-5.6-sol', 'high')]
         for parent, difficulty, workload, model, effort in cases:
@@ -329,7 +332,7 @@ class WorkflowTest(unittest.TestCase):
 
     def test_deep_comparison_requires_supported_max(self):
         self.task.update(difficulty='L2', reasoning_need='deep_comparison')
-        self.config['catalog']['gpt-6.1-sol'].remove('max')
+        self.config['catalog']['gpt-6.2-sol'].remove('max')
         with self.assertRaisesRegex(ValueError, 'verified catalog'):
             route(self.task, self.config)
 
@@ -370,7 +373,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(r['retry_count'], 1)
         self.task['workload'] = 'general'
         r = route(self.task, self.config)
-        self.assertEqual(r['requested']['model'], 'gpt-6.1-sol')
+        self.assertEqual(r['requested']['model'], 'gpt-6.2-sol')
         self.assertEqual(r['retry_count'], 1)
         self.assertEqual(self.task['failures'], [failure])
         self.task.update(workload='visual_interaction', failures=[failure, failure])
@@ -421,7 +424,7 @@ class WorkflowTest(unittest.TestCase):
             bad = dict(call)
             del bad[key]
             with self.assertRaises(ValueError): preflight(result, bad, capabilities)
-        for change in [dict(fork_turns='all'), dict(model='gpt-6-astra'), dict(reasoning_effort='low'),
+        for change in [dict(fork_turns='all'), dict(model='gpt-6.2-astra'), dict(reasoning_effort='low'),
                        dict(service_tier='fast'), dict(message='')]:
             with self.assertRaises(ValueError): preflight(result, dict(call, **change), capabilities)
         capabilities['catalog'] = {}
@@ -496,7 +499,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertTrue({'missing_route_preflight', 'missing_model', 'missing_reasoning_effort'} <= codes)
 
     def test_audit_detects_call_and_runtime_mismatch(self):
-        result = self.audit_fixture(call_change=lambda call: call.pop('model'), model='gpt-6-astra', effort='high')
+        result = self.audit_fixture(call_change=lambda call: call.pop('model'), model='gpt-6.2-astra', effort='high')
         codes = {v['code'] for v in result['violations']}
         self.assertTrue({'dispatch_route_mismatch', 'missing_model', 'runtime_request_mismatch'} <= codes)
 
@@ -537,7 +540,7 @@ class WorkflowTest(unittest.TestCase):
 
     def test_preflight_uses_final_visual_and_deep_comparison_parameters(self):
         cases = [('L1', 'visual_interaction', 'normal', 'gpt-6.1-terra'),
-                 ('L2', 'general', 'deep_comparison', 'gpt-6.1-sol')]
+                 ('L2', 'general', 'deep_comparison', 'gpt-6.2-sol')]
         for difficulty, workload, need, model in cases:
             with self.subTest(workload=workload, need=need):
                 self.task.update(difficulty=difficulty, workload=workload, reasoning_need=need)
@@ -555,7 +558,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(result['dispatches'][0]['runtime_status'], 'unknown')
 
     def test_later_matching_context_does_not_hide_earlier_mismatch(self):
-        result = self.audit_fixture(contexts=[{'model': 'gpt-6-astra', 'effort': 'high'},
+        result = self.audit_fixture(contexts=[{'model': 'gpt-6.2-astra', 'effort': 'high'},
                                              {'model': 'gpt-6-luna', 'effort': 'xhigh'}])
         self.assertEqual(result['protocol_status'], 'failed')
         self.assertEqual(result['dispatches'][0]['runtime_status'], 'mismatch')
