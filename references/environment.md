@@ -4,11 +4,11 @@
 
 本技能不附带个人配置、账号信息或会话日志。角色规则是行为约束，不能替代真实沙箱；上游模型身份无法证实时应记录为未知。
 
-## 2026-12-02 GPT-6.2 路由更新
+## 2026-12-12 Astra 路由更新
 
-本次 `collaboration.spawn_agent` 工具模型目录包含 `gpt-6.2-sol` 与 `gpt-6.2-astra`，均支持 low、medium、high、xhigh、max、ultra；仍提供 `gpt-6.1-terra` 及 `gpt-6-luna`。这是当前会话工具可选目录，不证明底层模型映射或账号请求成功。GPT-6.2 Sol/Astra 与 GPT-6.1 Terra 的工具档位分别以该原生工具枚举为准。
+本次 Codex 原生工具目录中，`gpt-6.3-astra` 支持 low、medium、high、xhigh、max、ultra 和 persistent。按用户要求，6 系列强能力档统一使用 `gpt-6.3-astra/high`，包括 L3、高风险审查和从标准档升级的任务。目录中的额外推理档不自动启用。
 
-OpenAI [模型选型文档](https://learn.chatgpt.com/docs/model-selection) 建议大多数 Work/Codex 任务从 GPT-6.2 Sol 开始，复杂项目选 GPT-6.2 Astra；视觉推理和电脑操作仍推荐 GPT-6.1 Terra，简单高频任务推荐 GPT-6 Luna。因此本地 6 系列标准/强档改为 GPT-6.2 Sol/high 与 GPT-6.2 Astra/high，视觉专长保留 GPT-6.1 Terra/max，经济档保留 GPT-6 Luna/xhigh。Terra 的 max 是本 Skill 的本地策略，不是官方默认建议。
+标准档保留 GPT-6.2 Sol/high，视觉专长保留 GPT-6.1 Terra/max，经济档保留 GPT-6 Luna/xhigh。以上为本地策略。Pi 单独运行 `pi --offline --list-models 6.3` 核验本地目录。自定义条目可见只证明配置已加载，账号调用能力需另行验证。
 
 公开 [GPT-6.2 Sol API 页面](https://developers.openai.com/api/docs/models/gpt-6.2-sol) 列出 low、medium、high、xhigh、max；原生子代理工具还列出 ultra。本 Skill 仍拒绝以 ultra 派发，避免自动继续委派。API 与桌面工具的模型和推理目录分别记录，不以 API 页面替代当前工具 schema。
 
@@ -24,7 +24,7 @@ OpenAI [模型选型文档](https://learn.chatgpt.com/docs/model-selection) 建�
 
 2026-10-09 当前 `collaboration.spawn_agent` 工具 schema 包含 `gpt-6.1-sol`，支持 low/medium/high/xhigh/max/ultra；本地 catalog 记录这个客户端枚举，不据此证明底层模型身份或账户调用成功。[6.1 Sol 官方 API 页面](https://developers.openai.com/api/docs/models/gpt-6.1-sol) 列出 low/medium/high/xhigh/max，未列 ultra；API 文档与客户端枚举应分别记录，实际派发先检查当前工具，不能将其中一份目录当成所有入口通用。
 
-[子代理文档](https://learn.chatgpt.com/docs/agent-configuration/subagents) 说明省略模型与推理设置会继承父代理，也建议按任务选择模型和可支持推理档。当前本 Skill 的 Luna/xhigh、6.2 Sol/high、6.2 Astra/high、Terra/max 与 Sol/deep_comparison→max 是本地策略，不宣称官方要求固定采用这些组合。模型能力档不是价格或身份认证；同类任务无需强制混用模型。执行与审计入口见 [派发协议](dispatch-protocol.md)。
+[子代理文档](https://learn.chatgpt.com/docs/agent-configuration/subagents) 说明省略模型与推理设置会继承父代理，也建议按任务选择模型和可支持推理档。当前本 Skill 的 Luna/xhigh、6.2 Sol/high、6.3 Astra/high、Terra/max 与 Sol/deep_comparison→max 是本地策略，不宣称官方要求固定采用这些组合。模型能力档不是价格或身份认证；同类任务无需强制混用模型。执行与审计入口见 [派发协议](dispatch-protocol.md)。
 
 ## 官方来源与优先级
 

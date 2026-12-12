@@ -34,9 +34,9 @@
 | 主模型系列 | 经济档 | 标准档 | 强能力档 |
 | --- | --- | --- | --- |
 | 5.6 | Luna / xhigh | Terra / medium | Sol / high |
-| 6（含 gpt-6.2-sol、gpt-6.2-astra、gpt-6.1-terra 主模型） | gpt-6-luna / xhigh | gpt-6.2-sol / high | gpt-6.2-astra / high |
+| 6（含 gpt-6.2-sol、gpt-6.3-astra、gpt-6.1-terra 主模型） | gpt-6-luna / xhigh | gpt-6.2-sol / high | gpt-6.3-astra / high |
 
-6 系列的标准档及升级到标准档的派发均使用 `gpt-6.2-sol`；强能力档和高风险 Reviewer 使用 `gpt-6.2-astra/high`。旧 `gpt-6-sol`、`gpt-6-astra` 和 `gpt-6.1-sol` 仍可作为主模型输入。当前可用的视觉专长型号仍是 `gpt-6.1-terra/max`，经济档仍为 `gpt-6-luna/xhigh`；5.6 主模型继续使用原映射。
+6 系列的标准档及升级到标准档的派发均使用 `gpt-6.2-sol`；强能力档和高风险 Reviewer 使用 `gpt-6.3-astra/high`。旧 `gpt-6-sol`、`gpt-6-astra` 和 `gpt-6.1-sol` 仍可作为主模型输入。当前可用的视觉专长型号仍是 `gpt-6.1-terra/max`，经济档仍为 `gpt-6-luna/xhigh`；5.6 主模型继续使用原映射。
 
 任务可选 `workload` 和 `reasoning_need`，省略时分别为 `general` 和 `normal`。`visual_interaction` 为 6 系列、L1/L2、低中风险的 Explorer/Executor 选择 GPT-6.1 Terra/max；L3、代码审查和复杂 UI 逻辑走通用路线。`deep_comparison` 使最终选中的 GPT-6.2 Sol 使用 max，其他模型保持各自设置。路由输出 `selection_rules`，最终派发与验证后的 `dispatch` 一致，不再手工覆盖推理档。
 

@@ -1,6 +1,6 @@
 {
   "max_fix_rounds": 3,
-  "catalog_source": "2026-12-02 GPT-6.2 entries verified against the current collaboration.spawn_agent model/effort enum; API and tool effort enums can differ; refresh against the current tool schema each session",
+  "catalog_source": "2026-12-12 GPT-6.3 Astra and GPT-6.2 Sol entries verified against the current collaboration.spawn_agent model/effort enum; API and tool effort enums can differ; refresh against the current tool schema each session",
   "catalog": {
     "gpt-6-luna": [
       "low",
@@ -33,13 +33,14 @@
       "max",
       "ultra"
     ],
-    "gpt-6.2-astra": [
+    "gpt-6.3-astra": [
       "low",
       "medium",
       "high",
       "xhigh",
       "max",
-      "ultra"
+      "ultra",
+      "persistent"
     ],
     "gpt-6.1-terra": [
       "low",
@@ -94,7 +95,7 @@
         "reasoning_effort": "high"
       },
       "strong": {
-        "model": "gpt-6.2-astra",
+        "model": "gpt-6.3-astra",
         "reasoning_effort": "high"
       }
     },
@@ -123,7 +124,7 @@
   },
   "parent_models": {
     "gpt-6-astra": "6",
-    "gpt-6.2-astra": "6",
+    "gpt-6.3-astra": "6",
     "gpt-6-sol": "6",
     "gpt-6.2-sol": "6",
     "gpt-6.1-sol": "6",
